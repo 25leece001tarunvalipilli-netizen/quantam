@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum ML Studio & AI Circuit Optimizer</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- CodeMirror CSS & Themes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-ocean.min.css">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js & Plotly for interactive visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.30.0.min.js"></script>
+    
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="dark-theme">
+    <!-- Top Header -->
+    <header class="app-header">
+        <div class="header-left">
+            <div class="logo-container">
+                <div class="qubit-pulse">
+                    <span class="qubit-dot"></span>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-title">QUANTUM <span class="accent-text">ML STUDIO</span></span>
+                    <span class="brand-subtitle">AI-Powered Circuit Optimization & QML Engine</span>
+                </div>
+            </div>
+            
+            <nav class="nav-tabs">
+                <button class="nav-tab active" data-tab="optimizer-tab">
+                    <i data-lucide="sparkles"></i> AI Circuit Optimizer
+                </button>
+                <button class="nav-tab" data-tab="ide-tab">
+                    <i data-lucide="terminal"></i> Quantum IDE & Runner
+                </button>
+                <button class="nav-tab" data-tab="visual-qml-tab">
+                    <i data-lucide="sliders"></i> Visual QML Studio
+                </button>
+                <button class="nav-tab" data-tab="circuit-lab-tab">
+                    <i data-lucide="cpu"></i> Circuit & Bloch Lab
+                </button>
+                <button class="nav-tab" data-tab="docs-tab">
+                    <i data-lucide="book-open"></i> Knowledge Base
+                </button>
+            </nav>
+        </div>
+
+        <div class="header-right">
+            <div class="status-pill" id="backend-status">
+                <span class="status-dot"></span>
+                <span class="status-text">Connecting...</span>
+            </div>
+            <div class="system-tag" id="qiskit-version-tag">
+                <i data-lucide="atom"></i> Qiskit 1.4
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-content">
+
+        <!-- TAB 0: AI CIRCUIT OPTIMIZER (LEARNATHON / PROJECT CORE) -->
+        <section id="optimizer-tab" class="tab-pane active">
+            <div class="optimizer-layout">
+                <!-- Controls & Benchmark Selector -->
+                <div class="optimizer-sidebar">
+                    <div class="card-header">
+                        <h2><i data-lucide="sparkles"></i> AI Circuit Optimizer</h2>
+                        <span class="badge-pill">ML Optimization</span>
+                    </div>
+
+                    <form id="optimizer-form">
+                        <div class="form-group">
+                            <label class="form-label">Circuit Benchmark</label>
+                            <select id="benchmark-select" class="form-select">
+                                <!-- Populated dynamically from API -->
+                                <option value="synthetic_deep_redundancy">Synthetic Deep Circuit (High Redundancy Stress Test)</option>
+                                <option value="vqc_redundant_ansatz">VQC Hybrid Classifier with Redundant Rotations</option>
+                                <option value="qft_4qubit">Quantum Fourier Transform (QFT - 4 Qubits)</option>
+                                <option value="grover_search_3qubit">Grover's Search Algorithm (3 Qubits)</option>
+                                <option value="qaoa_maxcut_4qubit">QAOA Max-Cut Graph Partitioning (4 Qubits)</option>
+                                <option value="teleportation_protocol">Quantum Teleportation Protocol</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Optimization Engine Level</label>
+                            <div class="radio-toggle-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="opt_level" value="1">
+                                    <span>L1: Basic Cancel</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="opt_level" value="2">
+                                    <span>L2: Commutative</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="opt_level" value="3" checked>
+                                    <span>L3: Deep AI Synth</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="label-with-toggle">
+                                <label class="form-label">Custom OpenQASM Input (Optional)</label>
+                                <button type="button" id="btn-toggle-qasm" class="link-btn">Toggle Custom QASM</button>
+                            </div>
+                            <div id="custom-qasm-wrapper" style="display: none;">
+                                <textarea id="custom-qasm-input" class="form-textarea" placeholder="OPENQASM 2.0;&#10;include &quot;qelib1.inc&quot;;&#10;qreg q[2];&#10;h q[0];&#10;h q[0];&#10;cx q[0],q[1];"></textarea>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="btn-run-optimization" class="btn btn-run btn-block btn-lg">
+                            <i data-lucide="zap"></i> Run AI Circuit Optimization
+                        </button>
+                    </form>
+
+                    <!-- Redundancy Breakdown Tree -->
+                    <div class="redundancy-log-card">
+                        <h4><i data-lucide="list-checks"></i> AI Redundancy Detections</h4>
+                        <div id="redundancy-log-list" class="log-items-container">
+                            <div class="empty-log">Click 'Run AI Circuit Optimization' to detect redundancies.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Optimization Results & Telemetry -->
+                <div class="optimizer-results-view">
+                    <!-- KPI Banner -->
+                    <div class="metrics-banner optimizer-kpi-banner">
+                        <div class="metric-box">
+                            <span class="metric-title">Gate Count Reduction</span>
+                            <span class="metric-value highlight-cyan" id="opt-metric-gates">--</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-title">Circuit Depth Reduction</span>
+                            <span class="metric-value highlight-green" id="opt-metric-depth">--</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-title">2-Qubit (CX) Reduction</span>
+                            <span class="metric-value highlight-purple" id="opt-metric-cx">--</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-title">State Fidelity Equivalence</span>
+                            <span class="metric-value highlight-cyan" id="opt-metric-fidelity">100.0%</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-title">NISQ Error Gain</span>
+                            <span class="metric-value highlight-green" id="opt-metric-gain">--</span>
+                        </div>
+                    </div>
+
+                    <!-- Side-by-Side Circuit Visual Comparison -->
+                    <div class="circuit-comparison-grid">
+                        <!-- Left: Original Circuit -->
+                        <div class="comparison-card">
+                            <div class="comparison-header">
+                                <h3><i data-lucide="alert-triangle" class="text-amber"></i> Original Un-Optimized Circuit</h3>
+                                <div class="badge-stats" id="orig-stats-badge">Depth: -- | Gates: -- | CX: --</div>
+                            </div>
+                            <div id="orig-circuit-image-box" class="circuit-visual-box">
+                                <div class="empty-state"><i data-lucide="cpu"></i><p>Select benchmark and run optimizer</p></div>
+                            </div>
+                        </div>
+
+                        <!-- Right: AI-Optimized Circuit -->
+                        <div class="comparison-card border-glow-cyan">
+                            <div class="comparison-header">
+                                <h3><i data-lucide="check-circle-2" class="text-green"></i> AI-Optimized Circuit</h3>
+                                <div class="badge-stats highlight-cyan" id="opt-stats-badge">Depth: -- | Gates: -- | CX: --</div>
+                            </div>
+                            <div id="opt-circuit-image-box" class="circuit-visual-box">
+                                <div class="empty-state"><i data-lucide="zap"></i><p>Optimized schematic will appear here</p></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- QASM Code Export Panel -->
+                    <div class="qasm-export-card">
+                        <div class="qasm-header">
+                            <h4><i data-lucide="code"></i> Optimized OpenQASM 2.0 Output</h4>
+                            <button id="btn-copy-opt-qasm" class="btn btn-secondary btn-sm">
+                                <i data-lucide="copy"></i> Copy QASM
+                            </button>
+                        </div>
+                        <pre id="opt-qasm-preview" class="circuit-text">--</pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 1: QUANTUM IDE & CODE RUNNER -->
+        <section id="ide-tab" class="tab-pane">
+            <div class="ide-layout">
+                <!-- Sidebar: Template Library -->
+                <aside class="ide-sidebar">
+                    <div class="sidebar-header">
+                        <h3><i data-lucide="sparkles"></i> Quantum Templates</h3>
+                        <span class="template-count" id="example-count-badge">8</span>
+                    </div>
+                    <div class="template-categories" id="template-list">
+                        <div class="template-skeleton">Loading examples...</div>
+                    </div>
+                </aside>
+
+                <!-- Center/Right: Code Editor & Execution Panel -->
+                <div class="ide-workspace">
+                    <!-- Editor Toolbar -->
+                    <div class="editor-toolbar">
+                        <div class="toolbar-left">
+                            <span class="active-file-tag">
+                                <i data-lucide="file-code"></i> <span id="current-script-title">Variational Quantum Classifier (VQC)</span>
+                            </span>
+                        </div>
+                        <div class="toolbar-right">
+                            <button id="btn-reset-code" class="btn btn-secondary btn-sm" title="Reset code to original template">
+                                <i data-lucide="rotate-ccw"></i> Reset
+                            </button>
+                            <button id="btn-copy-code" class="btn btn-secondary btn-sm" title="Copy code to clipboard">
+                                <i data-lucide="copy"></i> Copy
+                            </button>
+                            <button id="btn-run-code" class="btn btn-primary btn-run">
+                                <i data-lucide="play"></i> Run Code <span class="key-hint">Ctrl+Enter</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- CodeMirror Editor -->
+                    <div class="editor-wrapper">
+                        <textarea id="code-editor"></textarea>
+                    </div>
+
+                    <!-- Bottom Output & Plots Panel -->
+                    <div class="output-panel">
+                        <div class="output-header">
+                            <div class="output-tabs">
+                                <button class="output-tab active" data-output-target="console-view">
+                                    <i data-lucide="terminal"></i> Output Terminal
+                                </button>
+                                <button class="output-tab" data-output-target="plots-view">
+                                    <i data-lucide="image"></i> Visual Plots <span class="badge-count" id="plot-count-badge">0</span>
+                                </button>
+                            </div>
+                            <div class="output-actions">
+                                <span class="exec-timer" id="exec-timer-label">
+                                    <i data-lucide="clock"></i> <span>Ready</span>
+                                </span>
+                                <button id="btn-clear-output" class="btn btn-icon btn-sm" title="Clear Console">
+                                    <i data-lucide="trash-2"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Console View -->
+                        <div id="console-view" class="output-content active">
+                            <pre id="console-output" class="code-terminal">Click 'Run Code' or select a template from the left sidebar to execute quantum algorithms.</pre>
+                        </div>
+
+                        <!-- Plots View -->
+                        <div id="plots-view" class="output-content">
+                            <div class="plots-grid" id="plots-container">
+                                <div class="empty-plots-state">
+                                    <i data-lucide="bar-chart-2"></i>
+                                    <p>No plots generated yet. Matplotlib charts and quantum decision boundaries will appear here automatically.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: VISUAL NO-CODE QML STUDIO -->
+        <section id="visual-qml-tab" class="tab-pane">
+            <div class="visual-studio-layout">
+                <!-- Controls Column -->
+                <div class="visual-controls-card">
+                    <div class="card-header">
+                        <h2><i data-lucide="sliders"></i> QML Model Configuration</h2>
+                        <span class="badge-pill">Interactive Pipeline</span>
+                    </div>
+
+                    <form id="visual-qml-form">
+                        <!-- Model Type -->
+                        <div class="form-group">
+                            <label class="form-label">QML Model Architecture</label>
+                            <div class="radio-toggle-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="model_type" value="vqc" checked>
+                                    <span>VQC (Variational Classifier)</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="model_type" value="qsvc">
+                                    <span>QSVC (Quantum Kernel SVM)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Dataset -->
+                        <div class="form-group">
+                            <label class="form-label">Quantum Dataset</label>
+                            <select id="dataset-select" class="form-select">
+                                <option value="adhoc" selected>Ad-Hoc Quantum Dataset (Separable in Hilbert space)</option>
+                                <option value="moons">Two Moons (Non-linear)</option>
+                                <option value="circles">Concentric Circles</option>
+                                <option value="blobs">Gaussian Blobs</option>
+                                <option value="iris">Iris Flowers (Setosa vs Versicolor)</option>
+                            </select>
+                        </div>
+
+                        <!-- Feature Map Section -->
+                        <div class="config-section">
+                            <h4 class="section-title"><i data-lucide="binary"></i> Quantum Feature Map (Encoding)</h4>
+                            <div class="form-row">
+                                <div class="form-group col-6">
+                                    <label class="form-label">Type</label>
+                                    <select id="feature-map-select" class="form-select">
+                                        <option value="ZZFeatureMap" selected>ZZFeatureMap (Second-order)</option>
+                                        <option value="ZFeatureMap">ZFeatureMap (First-order)</option>
+                                        <option value="PauliFeatureMap">PauliFeatureMap (Custom Pauli)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group col-3">
+                                    <label class="form-label">Reps</label>
+                                    <input type="number" id="fm-reps" class="form-input" min="1" max="4" value="2">
+                                </div>
+                                <div class="form-group col-3">
+                                    <label class="form-label">Entanglement</label>
+                                    <select id="fm-entanglement" class="form-select">
+                                        <option value="linear" selected>Linear</option>
+                                        <option value="full">Full</option>
+                                        <option value="circular">Circular</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Variational Ansatz Section (VQC only) -->
+                        <div class="config-section" id="ansatz-section">
+                            <h4 class="section-title"><i data-lucide="git-merge"></i> Variational Ansatz Circuit</h4>
+                            <div class="form-row">
+                                <div class="form-group col-6">
+                                    <label class="form-label">Ansatz Type</label>
+                                    <select id="ansatz-select" class="form-select">
+                                        <option value="RealAmplitudes" selected>RealAmplitudes (Ry + CX)</option>
+                                        <option value="EfficientSU2">EfficientSU2 (Ry, Rz + CX)</option>
+                                        <option value="TwoLocal">TwoLocal (Ry, Rz + CZ)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group col-3">
+                                    <label class="form-label">Reps</label>
+                                    <input type="number" id="ansatz-reps" class="form-input" min="1" max="4" value="2">
+                                </div>
+                                <div class="form-group col-3">
+                                    <label class="form-label">Entanglement</label>
+                                    <select id="ansatz-entanglement" class="form-select">
+                                        <option value="linear" selected>Linear</option>
+                                        <option value="full">Full</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Optimizer & Training Parameters -->
+                        <div class="config-section">
+                            <h4 class="section-title"><i data-lucide="target"></i> Optimization Settings</h4>
+                            <div class="form-row">
+                                <div class="form-group col-6" id="optimizer-group">
+                                    <label class="form-label">Optimizer</label>
+                                    <select id="optimizer-select" class="form-select">
+                                        <option value="COBYLA" selected>COBYLA (Derivative-free)</option>
+                                        <option value="SPSA">SPSA (Simultaneous Perturbation)</option>
+                                        <option value="ADAM">ADAM (Adaptive Momentum)</option>
+                                        <option value="Nelder-Mead">Nelder-Mead (Simplex)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group col-3" id="maxiter-group">
+                                    <label class="form-label">Max Iterations</label>
+                                    <input type="number" id="maxiter-input" class="form-input" min="10" max="150" value="40" step="5">
+                                </div>
+                                <div class="form-group col-3">
+                                    <label class="form-label">Samples</label>
+                                    <input type="number" id="samples-input" class="form-input" min="20" max="120" value="40" step="10">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="btn-train-qml" class="btn btn-primary btn-block btn-lg">
+                            <i data-lucide="zap"></i> Train Quantum Model
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Results & Visualizer Column -->
+                <div class="visual-results-card">
+                    <!-- Metrics Summary Banner -->
+                    <div class="metrics-banner">
+                        <div class="metric-box">
+                            <span class="metric-title">Test Accuracy</span>
+                            <span class="metric-value highlight-cyan" id="metric-test-acc">--</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-title">Training Accuracy</span>
+                            <span class="metric-value highlight-green" id="metric-train-acc">--</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-title">Qubits / Features</span>
+                            <span class="metric-value" id="metric-qubits">--</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-title">Quantum Parameters</span>
+                            <span class="metric-value" id="metric-weights">--</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-title">Train Time</span>
+                            <span class="metric-value highlight-purple" id="metric-time">--</span>
+                        </div>
+                    </div>
+
+                    <!-- Visual Plot Display -->
+                    <div class="results-visual-container">
+                        <div class="card-header border-none">
+                            <h3><i data-lucide="activity"></i> Optimization & Decision Space</h3>
+                        </div>
+                        <div id="qml-plot-display" class="plot-frame">
+                            <div class="empty-state">
+                                <i data-lucide="atom" class="pulse-icon"></i>
+                                <h3>Quantum ML Visualizer Ready</h3>
+                                <p>Select your quantum feature map, ansatz, and optimizer, then click <strong>Train Quantum Model</strong> to observe real-time loss reduction and decision boundaries.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quantum Circuit Architecture Previews -->
+                    <div class="circuit-previews-container">
+                        <div class="preview-box">
+                            <div class="preview-header"><i data-lucide="layers"></i> Feature Map Circuit:</div>
+                            <pre id="feature-map-preview" class="circuit-text">--</pre>
+                        </div>
+                        <div class="preview-box" id="ansatz-preview-box">
+                            <div class="preview-header"><i data-lucide="cpu"></i> Parameterized Ansatz Circuit:</div>
+                            <pre id="ansatz-preview" class="circuit-text">--</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: QUANTUM CIRCUIT & BLOCH LAB -->
+        <section id="circuit-lab-tab" class="tab-pane">
+            <div class="circuit-lab-layout">
+                <!-- Left: Circuit Selector & Config -->
+                <div class="circuit-controls-card">
+                    <div class="card-header">
+                        <h2><i data-lucide="cpu"></i> Quantum Circuit Builder</h2>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Circuit Preset</label>
+                        <select id="circuit-preset-select" class="form-select">
+                            <option value="bell_state">Bell State (|Φ+⟩ = (|00⟩ + |11⟩)/√2)</option>
+                            <option value="ghz_state">GHZ State (3-Qubit Entanglement)</option>
+                            <option value="w_state">W-State (Equally Distributed 3-Qubit State)</option>
+                        </select>
+                    </div>
+
+                    <button id="btn-analyze-circuit" class="btn btn-primary btn-block">
+                        <i data-lucide="activity"></i> Simulate & Analyze Circuit
+                    </button>
+
+                    <div class="circuit-stats-panel">
+                        <h4>Circuit Telemetry</h4>
+                        <div class="stats-row">
+                            <span>Qubits:</span> <strong id="stat-qubits">--</strong>
+                        </div>
+                        <div class="stats-row">
+                            <span>Circuit Depth:</span> <strong id="stat-depth">--</strong>
+                        </div>
+                        <div class="stats-row">
+                            <span>Quantum Gate Count:</span> <strong id="stat-gates">--</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Circuit Graph, Probabilities & Bloch Sphere -->
+                <div class="circuit-display-card">
+                    <div class="circuit-tabs-nav">
+                        <button class="c-tab active" data-target="circuit-diagram-view">
+                            <i data-lucide="git-commit"></i> Circuit Diagram
+                        </button>
+                        <button class="c-tab" data-target="circuit-probs-view">
+                            <i data-lucide="bar-chart"></i> Measurement Probabilities
+                        </button>
+                        <button class="c-tab" data-target="circuit-bloch-view">
+                            <i data-lucide="globe"></i> 3D Bloch Spheres
+                        </button>
+                    </div>
+
+                    <!-- Diagram View -->
+                    <div id="circuit-diagram-view" class="c-tab-content active">
+                        <div id="circuit-image-container" class="circuit-render-box">
+                            <div class="empty-state">Loading circuit...</div>
+                        </div>
+                    </div>
+
+                    <!-- Probabilities Histogram View -->
+                    <div id="circuit-probs-view" class="c-tab-content">
+                        <div class="chart-wrapper">
+                            <canvas id="probsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- 3D Bloch Sphere View -->
+                    <div id="circuit-bloch-view" class="c-tab-content">
+                        <div id="bloch-spheres-container" class="bloch-grid">
+                            <!-- Injected dynamically with Plotly 3D spheres -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: KNOWLEDGE BASE -->
+        <section id="docs-tab" class="tab-pane">
+            <div class="docs-container">
+                <div class="docs-hero">
+                    <h1><i data-lucide="atom"></i> Quantum Algorithm Simulator & AI Circuit Optimization</h1>
+                    <p>Core theoretical concepts, mathematical models, and AI optimization principles.</p>
+                </div>
+
+                <div class="docs-grid">
+                    <div class="doc-card">
+                        <div class="doc-badge">AI Optimization</div>
+                        <h3>ML-Based Gate Cancellation & Commutation</h3>
+                        <p>Quantum circuits often contain redundant operations that consume limited coherence time on NISQ hardware. AI optimization evaluates:</p>
+                        <ul>
+                            <li><strong>Inverse Gate Cancellation:</strong> Identifying \(U \cdot U^\dagger = I\) pairs such as \(H \cdot H = I\), \(X \cdot X = I\), and adjacent \(CNOT_{ij} \cdot CNOT_{ij} = I\).</li>
+                            <li><strong>Continuous Parameter Fusion:</strong> Merging consecutive single-axis rotations: \(R_z(\theta_1) R_z(\theta_2) = R_z(\theta_1 + \theta_2)\).</li>
+                        </ul>
+                    </div>
+
+                    <div class="doc-card">
+                        <div class="doc-badge">Surrogate ML</div>
+                        <h3>Outcome & Fidelity Prediction</h3>
+                        <p>Predicting execution fidelity on noisy quantum hardware without heavy matrix exponentiation:</p>
+                        <div class="formula-box">
+                            $$\mathcal{F}_{\text{pred}} \approx (1 - \epsilon_{1Q})^{N_{1Q}} \times (1 - \epsilon_{2Q})^{N_{CX}} \times e^{-t_{\text{depth}} / T_1}$$
+                        </div>
+                    </div>
+
+                    <div class="doc-card">
+                        <div class="doc-badge">Differentiable Simulator</div>
+                        <h3>Neural Circuit Synthesis & Autoencoders</h3>
+                        <p>Differentiable quantum simulators employ gradient descent across parameterized quantum gates to synthesize compact unitary representations with minimal entangling operations.</p>
+                    </div>
+
+                    <div class="doc-card">
+                        <div class="doc-badge">Benchmarks</div>
+                        <h3>Qiskit & OpenQASM Benchmarks</h3>
+                        <p>Includes Quantum Fourier Transform (QFT), Grover's Search Algorithm, QAOA Max-Cut graph partitioning, and Variational Quantum Classifiers (VQC).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- CodeMirror & Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

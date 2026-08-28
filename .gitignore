@@ -1,0 +1,23 @@
+# Python Virtual Environment
+.venv/
+venv/
+ENV/
+env/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# Large Archives & Temporary folders
+*.zip
+qiskit-machine-learning-main/
+*.log
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+Thumbs.db
